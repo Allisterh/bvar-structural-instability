@@ -1,5 +1,7 @@
 # Stochastic Volatility, Structural Instability, and Density Forecasting in Bayesian Macroeconomic VARs
 
+[![tests](https://github.com/tonykark1/bvar-structural-instability/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/bvar-structural-instability/actions/workflows/tests.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/bvar-structural-instability/badges/coverage.json)](https://github.com/tonykark1/bvar-structural-instability/actions/workflows/tests.yml)
+
 This R project evaluates five density forecasting procedures on 120 monthly FRED-MD vintages from January 2015 through December 2024. It compares constant covariance, latent stochastic volatility, a rolling window, and a window selected by a conservative mean-instability rule. It uses a monthly-vintage pseudo-real-time design with a separate frozen revised evaluation sample.
 
 Start with the [working paper](reports/paper.md), [executive summary](reports/executive-summary.md), and [technical appendix](reports/technical-appendix.md). The rendered HTML is in `reports/paper.html` and embeds the figures. The [pre-analysis plan](reports/preanalysis-plan.md) and its numbered amendments record design choices and the motivation for software and simulation changes. [The GitHub release](https://github.com/tonykark1/bvar-structural-instability/releases/tag/research-2026-11) carries the larger executed forecast checkpoints.
@@ -17,6 +19,50 @@ Allowing stochastic volatility mattered far more than adapting the estimation wi
 | M4 | SV, break-triggered window | 0.719 |
 
 ![Cumulative density loss relative to M1](results/figures/07-cumulative-crps.png)
+
+## Quick start
+
+The break screen behind model M4 runs on simulated data in under a second, once the packages from `Rscript setup.R` are installed. From the repository root:
+
+```r
+source("src/bootstrap.R"); source("config/default.R"); source("src/breaks.R")
+
+# Five AR(1) series, 300 months: a coefficient break and a pure volatility shift at month 151
+simulate <- function(type, seed) {
+  set.seed(seed); y <- matrix(0, 300, 5, dimnames = list(NULL, default_config$variables))
+  for (t in 2:300) {
+    phi <- if (type == "coefficient" && t > 150) -0.7 else 0.7
+    sd  <- if (type == "volatility" && t > 150) 3 else 1
+    y[t, ] <- phi * y[t - 1, ] + rnorm(5, sd = sd)
+  }
+  y
+}
+cfg <- modifyList(default_config, list(p = 1L, min_regime = 50L, break_alpha = 0.05))
+dates <- seq(as.Date("1990-01-01"), by = "month", length.out = 300)
+for (type in c("coefficient", "volatility")) {
+  b <- detect_break(simulate(type, 44), dates, cfg, seed = 111, reps = 299)
+  cat(sprintf("%-11s break accepted: %-5s window starts at month %d\n", type, b$accepted, b$start))
+}
+```
+
+```text
+coefficient break accepted: TRUE  window starts at month 151
+volatility  break accepted: FALSE window starts at month 1
+```
+
+The screen is built to react to mean-equation breaks and not to volatility shifts. On the real FRED-MD vintages it never triggered, so M4 equals M2.
+
+## Validation findings
+
+Scope: a pre-registered research comparison of density forecasts on one macroeconomic dataset. It is not a production forecasting system. The [technical appendix](reports/technical-appendix.md) has the full diagnostics.
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Inference | The bootstrap interval for M2 against M1 excludes zero, but the Holm-adjusted p-value is 0.17. | Medium | Open, accepted. Every hypothesis is labelled inconclusive. | [reports/paper.md](reports/paper.md) |
+| F2 | Posterior quality | Some convergence and independent-seed precision checks failed. | Medium | Open, accepted. Reported in the technical appendix. | [reports/technical-appendix.md](reports/technical-appendix.md) |
+| F3 | Design | The conservative break screen never triggered (0 of 120 origins), so the break-window model M4 could not be evaluated separately from M2. | Low | Open, accepted. | `tests/test-breaks.R` |
+| F4 | Robustness of code | The break screen catches errors from `strucchange` and returns NA, so without that package it silently rejects every break. | Low | Open. `setup.R` installs the package, and the break test fails if it is missing. | `src/breaks.R` |
+| F5 | Data vintage | FRED-MD revises its files. | Low | Mitigated. The data stage checks SHA-256 digests against `data/frozen-sha256.csv`, and the processed bundle is committed. | `run.R` |
 
 ## Reproduce
 
@@ -40,6 +86,8 @@ Rscript run.R precision
 Rscript run.R floor_sensitivity
 Rscript run.R report
 ```
+
+`Rscript tools/coverage.R` measures line coverage of the forecasting modules by `tests/` (needs `covr`).
 
 The data stage downloads exact named source snapshots from the St. Louis Fed. Compare their SHA-256 digests against `data/frozen-sha256.csv`. The repository includes the selected-series snapshot bundle used in computation. To rerun offline after installing dependencies, skip the data stage and keep this bundle in place. The original full source archive and evaluation CSV are preserved locally under `data/raw/`. The release checkpoints go in `results/checkpoints/`. Package versions and platform details are recorded in `results/audit/`. Set `BVAR_WORKERS=1` for a machine that cannot open local worker sockets, or select a smaller worker count for limited hardware. Worker count does not change the simulation seeds or checkpoint identity.
 

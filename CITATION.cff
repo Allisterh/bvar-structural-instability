@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Stochastic volatility, structural instability, and density forecasting in Bayesian macroeconomic VARs"
+type: software
+authors:
+  - family-names: Karkantzelis
+    given-names: Antonios
+version: 1.0.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/tonykark1/bvar-structural-instability"
+keywords: [Bayesian VAR, stochastic volatility, density forecasting, FRED-MD, structural breaks]
+references:
+  - type: article
+    title: "FRED-MD: A Monthly Database for Macroeconomic Research"
+    authors:
+      - family-names: McCracken
+        given-names: Michael W.
+      - family-names: Ng
+        given-names: Serena
+    journal: "Journal of Business & Economic Statistics"
+    year: 2016
+    volume: 34
+    issue: 4

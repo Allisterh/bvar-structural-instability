@@ -15,3 +15,4 @@ data/raw/2026-10.csv
 results/pilot_*/
 results/smoke_*/
 setup.log
+coverage-pct.txt
