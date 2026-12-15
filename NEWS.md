@@ -6,6 +6,7 @@ The executed study as released in `research-2026-11`, with presentation changes 
 
 - The README has a headline result, an MIT licence, FRED-MD attribution, a quick start on simulated data and a validation findings table.
 - CI runs the unit tests, and `tools/coverage.R` publishes a coverage badge.
+- The README opens with a model card, and the headline M2 against M1 comparison is cross-checked with `boot::tsboot` (`tools/crosscheck/`).
 
 ## research-2026-11
 
