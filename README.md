@@ -14,9 +14,9 @@ Start with the [working paper](reports/paper.md), [executive summary](reports/ex
 | Intended use | Pre-registered research evidence and a reproducible pseudo-real-time forecasting pipeline. |
 | Not for | Policy or trading forecasts. Every hypothesis is labelled inconclusive. |
 | Data | 120 FRED-MD vintages (2015-2024), five monthly series, frozen with SHA-256 digests. |
-| Key assumptions | Standardized CRPS as the primary loss; 12-month circular block bootstrap with Holm adjustment; final-vintage targets. |
-| Known weaknesses | Some convergence and independent-seed precision checks failed; the break screen never triggered, so M4 equals M2; one dataset (findings F1-F3). |
-| Headline metrics | SV BVAR (M2) cuts mean standardized CRPS from 0.868 to 0.719 against constant covariance (M1), a 17% gain; bootstrap interval excludes zero but Holm p = 0.17. |
+| Key assumptions | Standardized CRPS as the primary loss, a 12-month circular block bootstrap with Holm adjustment, and final-vintage targets. |
+| Known weaknesses | Some convergence and independent-seed precision checks failed. The break screen never triggered, so M4 equals M2. One dataset only (findings F1-F3). |
+| Headline metrics | SV BVAR (M2) cuts mean standardized CRPS from 0.868 to 0.719 against constant covariance (M1), a 17% gain. The bootstrap interval excludes zero, but Holm p = 0.17. |
 | Cross-check | The H1 gap and its block-bootstrap interval were rebuilt with `boot::tsboot`. See [Independent cross-check](#independent-cross-check). |
 
 ## Main result
